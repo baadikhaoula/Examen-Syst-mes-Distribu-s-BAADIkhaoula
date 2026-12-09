@@ -20,20 +20,17 @@ public class OrderKafkaPublisher {
     @EventHandler
     public void on(CommandeCreatedEvent event) {
 
-        // 1. Transformer l'événement Axon en DTO
         OrderEvent orderEvent = new OrderEvent(
                 event.getCommandeId(),
                 event.getTotalAmount(),
                 Instant.now()
         );
 
-        // 2. Envoyer le DTO vers Kafka
         boolean result = streamBridge.send(
                 "orders-out-0",
                 orderEvent
         );
 
-        // 3. Vérifier le résultat
         if (result) {
             log.info("Commande publiée dans Kafka : {}",
                     event.getCommandeId());
